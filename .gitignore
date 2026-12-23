@@ -3,6 +3,7 @@
 /*
 !/.gitignore
 !/app/
+!/LICENSE
 
 # Build output and packaged copies
 /app/target/
