@@ -42,7 +42,7 @@ fn main() -> eframe::Result<()> {
         .map(PathBuf::from);
 
     let mut viewport = egui::ViewportBuilder::default()
-        .with_title("Phone Drop")
+        .with_title("Budget Air Drop")
         .with_inner_size([1120.0, 720.0])
         .with_min_inner_size([860.0, 560.0])
         .with_drag_and_drop(true)
@@ -69,7 +69,7 @@ fn main() -> eframe::Result<()> {
     }
 
     eframe::run_native(
-        "Phone Drop",
+        "Budget Air Drop",
         options,
         Box::new(move |cc| Ok(Box::new(App::new(cc, screenshot)))),
     )
@@ -604,7 +604,7 @@ impl eframe::App for App {
                     ui.add_space(4.0);
                     ui.vertical(|ui| {
                         ui.spacing_mut().item_spacing.y = 0.0;
-                        ui.label(RichText::new("Phone Drop").size(18.0).strong());
+                        ui.label(RichText::new("Budget Air Drop").size(18.0).strong());
                         ui.label(
                             RichText::new(format!(
                                 "iPhone to {pc_name}, over your Wi-Fi{}",
@@ -793,7 +793,7 @@ impl eframe::App for App {
                         });
                         ui.label(
                             RichText::new(
-                                "iPhones only send files to Windows over Bluetooth with an extra iPhone app, so Phone Drop uses your Wi-Fi. Keep both on the same network.",
+                                "iPhones only send files to Windows over Bluetooth with an extra iPhone app, so Budget Air Drop uses your Wi-Fi. Keep both on the same network.",
                             )
                             .size(12.0)
                             .color(sub()),

@@ -40,7 +40,7 @@ fn load_or_make_cert(names: Vec<String>) -> Result<SslConfig, String> {
     if let (Ok(c), Ok(k)) = (std::fs::read(&cert_path), std::fs::read(&key_path)) {
         return Ok(SslConfig { certificate: c, private_key: k });
     }
-    let mut all = vec!["phone-drop.local".to_string()];
+    let mut all = vec!["budget-air-drop.local".to_string()];
     all.extend(names);
     let made = rcgen::generate_simple_self_signed(all).map_err(|e| e.to_string())?;
     let cert = made.cert.pem().into_bytes();
@@ -222,7 +222,7 @@ fn code_page(pc_name: &str, dark: bool, error: Option<&str>) -> String {
     format!(
         r#"<!doctype html><html><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1">
-<title>Phone Drop</title><link rel=icon type=image/png href="/icon.png">
+<title>Budget Air Drop</title><link rel=icon type=image/png href="/icon.png">
 <style>
 body{{margin:0;background:{bg};color:{fg};font-family:-apple-system,"Segoe UI",system-ui,sans-serif;
 display:flex;min-height:100vh;align-items:center;justify-content:center}}
@@ -236,7 +236,7 @@ button{{margin-top:14px;width:100%;font-size:17px;font-weight:600;padding:13px;b
 </style></head><body><form class=card action="/join" method=get>
 <img src="/icon.png" alt="">
 <h1>Connect to {pc}</h1>
-<p>Type the 6-digit code shown in Phone Drop on the PC.</p>
+<p>Type the 6-digit code shown in Budget Air Drop on the PC.</p>
 {err}
 <input name=code inputmode=numeric autocomplete=one-time-code maxlength=7 placeholder="000000" autofocus required>
 <button type=submit>Connect</button>
@@ -663,7 +663,7 @@ mod tests {
 
     #[test]
     fn phone_round_trip() {
-        let dir = std::env::temp_dir().join(format!("phone-drop-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("budget-air-drop-test-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         let settings = Settings { token: "testtoken1".into(), save_dir: dir.clone(), ask_first: false, dark: true };
         let shared = Arc::new(Mutex::new(Shared::new(&settings)));
@@ -726,7 +726,7 @@ mod tests {
 
     #[test]
     fn videos_stream_in_pieces_and_text_reaches_phone() {
-        let dir = std::env::temp_dir().join(format!("phone-drop-range-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("budget-air-drop-range-{}", std::process::id()));
         let _ = std::fs::create_dir_all(&dir);
         let settings = Settings { token: "testtoken2".into(), save_dir: dir.clone(), ask_first: false, dark: true };
         let shared = Arc::new(Mutex::new(Shared::new(&settings)));
@@ -820,7 +820,7 @@ mod join_code_tests {
     fn typed_code_unlocks_the_page() {
         let settings = Settings {
             token: "secrettoken".into(),
-            save_dir: std::env::temp_dir().join("phone-drop-test"),
+            save_dir: std::env::temp_dir().join("budget-air-drop-test"),
             ask_first: false,
             dark: true,
         };

@@ -1,10 +1,10 @@
 [package]
-name = "phone-drop"
+name = "budget-air-drop"
 version = "0.1.0"
 edition = "2021"
 
 [[bin]]
-name = "phone-drop"
+name = "budget-air-drop"
 path = "src/main.rs"
 
 [dependencies]

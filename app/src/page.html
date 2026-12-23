@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>Phone Drop</title>
+<title>Budget Air Drop</title>
 <link rel="icon" type="image/png" href="/icon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>
@@ -265,7 +265,7 @@ async function refresh() {
     const want = params.get('open');
     if (want) { params.delete('open'); history.replaceState(null, '', '?' + params.toString()); const f = shared.find(x => String(x.id) === want); if (f) openViewer(f); }
   } catch {
-    $('dot').style.background = 'var(--red)'; $('status').textContent = 'Can’t reach the PC — is Phone Drop open?';
+    $('dot').style.background = 'var(--red)'; $('status').textContent = 'Can’t reach the PC — is Budget Air Drop open?';
   }
 }
 $('files').addEventListener('click', e => {

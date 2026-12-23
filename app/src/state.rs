@@ -193,7 +193,11 @@ pub fn is_portable() -> bool {
 pub fn data_dir() -> Option<PathBuf> {
     match portable_dir() {
         Some(d) => Some(d.join("data")),
-        None => dirs::config_dir().map(|d| d.join("PhoneDrop")),
+        None => dirs::config_dir().map(|d| {
+            // The app used to be called Phone Drop: keep using its settings if they exist.
+            let (new, old) = (d.join("BudgetAirDrop"), d.join("PhoneDrop"));
+            if !new.exists() && old.exists() { old } else { new }
+        }),
     }
 }
 
@@ -208,7 +212,7 @@ pub fn default_save_dir() -> PathBuf {
     dirs::download_dir()
         .or_else(dirs::home_dir)
         .unwrap_or_else(|| PathBuf::from("."))
-        .join("Phone Drop")
+        .join("Budget Air Drop")
 }
 
 pub fn load_settings() -> Settings {

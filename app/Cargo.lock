@@ -571,6 +571,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "budget-air-drop"
+version = "0.1.0"
+dependencies = [
+ "clipboard-win",
+ "dirs",
+ "eframe",
+ "embed-resource",
+ "image",
+ "local-ip-address",
+ "qrcode",
+ "rcgen",
+ "rfd",
+ "tiny_http",
+ "winit",
+]
+
+[[package]]
 name = "bumpalo"
 version = "3.20.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2818,23 +2835,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c6fd9027e2d9319be6349febd1db4e8d02aa544921200c9b777720ac34a3aa89"
 dependencies = [
  "siphasher",
-]
-
-[[package]]
-name = "phone-drop"
-version = "0.1.0"
-dependencies = [
- "clipboard-win",
- "dirs",
- "eframe",
- "embed-resource",
- "image",
- "local-ip-address",
- "qrcode",
- "rcgen",
- "rfd",
- "tiny_http",
- "winit",
 ]
 
 [[package]]
