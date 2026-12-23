@@ -1,0 +1,7 @@
+# Build the Windows program with the C runtime inside it, so the portable
+# version runs on any Windows PC without installing anything first.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.aarch64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

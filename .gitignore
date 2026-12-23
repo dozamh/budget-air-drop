@@ -1,0 +1,12 @@
+# Only the app itself is published. Everything else here is local
+# Craft Anything project data (chat logs, checks, inbox).
+/*
+!/.gitignore
+!/app/
+
+# Build output and packaged copies
+/app/target/
+/app/dist/
+
+# Test screenshots (they show a live connect link)
+/app/shots/

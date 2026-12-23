@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en" data-theme="{{THEME}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Phone Drop</title>
+<link rel="icon" type="image/png" href="/icon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root { --blue:#0a84ff; --bg:#f2f2f7; --card:#fff; --text:#1c1c1e; --sub:#8e8e93; --line:#e5e5ea;
+          --green:#34c759; --red:#ff3b30; --soft:#e8f1ff; --field:#fff; color-scheme:light; }
+  [data-theme=dark] { --bg:#000; --card:#1c1c1e; --text:#f2f2f7; --sub:#98989f; --line:#38383a;
+          --green:#30d158; --red:#ff453a; --soft:#0a2a4d; --field:#2c2c2e; color-scheme:dark; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html { background:var(--bg); }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+         padding:env(safe-area-inset-top) 16px calc(24px + env(safe-area-inset-bottom)); }
+  header { display:flex; align-items:center; gap:12px; padding:20px 4px 12px; }
+  .logo { width:44px; height:44px; border-radius:12px; background:linear-gradient(135deg,#5ac8fa,#0a84ff);
+          display:flex; align-items:center; justify-content:center; color:#fff; font-size:22px; font-weight:700; }
+  h1 { font-size:22px; margin:0; }
+  .sub { color:var(--sub); font-size:14px; }
+  .dot { display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--green); margin-right:6px; }
+  .card { background:var(--card); border-radius:16px; padding:16px; margin:12px 0; }
+  .card h2 { font-size:13px; font-weight:600; text-transform:uppercase; letter-spacing:.04em; color:var(--sub); margin:0 0 10px; }
+  .big { display:block; width:100%; border:0; border-radius:14px; background:var(--blue); color:#fff;
+         font:600 18px -apple-system,sans-serif; padding:18px; text-align:center; }
+  .big:active { opacity:.8; }
+  .row { display:flex; align-items:center; gap:12px; padding:10px 0; border-top:1px solid var(--line); }
+  .row:first-child { border-top:0; }
+  .tap { cursor:pointer; }
+  .icon { flex:0 0 40px; height:40px; border-radius:10px; background:#5ac8fa; color:#fff; font-size:11px; font-weight:700;
+          display:flex; align-items:center; justify-content:center; text-transform:uppercase; overflow:hidden; }
+  .icon img { width:100%; height:100%; object-fit:cover; }
+  .meta { flex:1; min-width:0; }
+  .name { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:500; }
+  .said { white-space:pre-wrap; word-break:break-word; }
+  .bar { height:6px; background:var(--line); border-radius:3px; margin-top:6px; overflow:hidden; }
+  .bar > div { height:100%; width:0; background:var(--blue); transition:width .15s; }
+  .ok { color:var(--green); font-weight:600; font-size:14px; }
+  .err { color:var(--red); font-size:14px; }
+  a.btn, button.btn { border:0; background:var(--soft); color:var(--blue); font:600 15px -apple-system,sans-serif;
+          padding:8px 14px; border-radius:18px; text-decoration:none; white-space:nowrap; cursor:pointer; }
+  textarea { width:100%; min-height:70px; border:1px solid var(--line); border-radius:12px; padding:10px;
+             font:16px -apple-system,sans-serif; resize:vertical; background:var(--field); color:var(--text); }
+  .empty { color:var(--sub); font-size:15px; padding:6px 0; }
+  .right { display:flex; justify-content:flex-end; margin-top:8px; }
+  input[type=file] { display:none; }
+
+  /* pop-up player */
+  #viewer { position:fixed; inset:0; z-index:10; display:none; flex-direction:column;
+            background:rgba(0,0,0,.88); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); color:#fff;
+            padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom); opacity:0; transition:opacity .18s; }
+  #viewer.show { display:flex; }
+  #viewer.in { opacity:1; }
+  .vtop { display:flex; align-items:center; gap:10px; padding:12px 16px; }
+  .vtitle { flex:1; min-width:0; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .close { width:34px; height:34px; border-radius:50%; border:0; background:rgba(255,255,255,.18); color:#fff;
+           font-size:18px; line-height:34px; text-align:center; cursor:pointer; }
+  .stage { flex:1; min-height:0; display:flex; align-items:center; justify-content:center; padding:0 8px;
+           transform:translateY(0); transition:transform .18s; }
+  .stage img, .stage video { max-width:100%; max-height:100%; border-radius:10px; background:#000;
+           -webkit-touch-callout:default; }
+  .stage audio { width:92%; }
+  .nopreview { text-align:center; color:#ddd; padding:24px; }
+  .vbottom { padding:12px 16px 16px; }
+  .vbtns { display:flex; gap:10px; }
+  .vbtns > * { flex:1; text-align:center; border:0; border-radius:12px; padding:14px 8px; font:600 16px -apple-system,sans-serif;
+               text-decoration:none; cursor:pointer; }
+  .photos { background:var(--blue); color:#fff; }
+  .files { background:rgba(255,255,255,.18); color:#fff; }
+  .hint { color:#c7c7cc; font-size:13.5px; text-align:center; margin-top:10px; min-height:18px; }
+  .hint a { color:#64d2ff; }
+  .sheet { background:rgba(255,255,255,.12); border-radius:14px; padding:14px; margin-top:10px; font-size:14px; color:#e5e5ea; display:none; }
+  .sheet b { color:#fff; }
+  .sheet .btn { display:block; text-align:center; margin-top:10px; background:#fff; color:#000; }
+  .toast { position:fixed; left:50%; bottom:calc(30px + env(safe-area-inset-bottom)); transform:translateX(-50%);
+           background:rgba(44,44,46,.95); color:#fff; padding:10px 18px; border-radius:20px; font-size:15px; z-index:20;
+           opacity:0; transition:opacity .2s; pointer-events:none; }
+  .toast.on { opacity:1; }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">&#8595;</div>
+  <div>
+    <h1>Send to {{PC}}</h1>
+    <div class="sub"><span class="dot" id="dot"></span><span id="status">Connected over Wi-Fi</span></div>
+  </div>
+</header>
+
+<div class="card">
+  <label class="big" for="pick">Choose photos or files</label>
+  <input id="pick" type="file" multiple>
+  <div id="queue" style="margin-top:10px"></div>
+</div>
+
+<div class="card">
+  <h2>Send text or a link</h2>
+  <textarea id="txt" placeholder="Paste or type something…"></textarea>
+  <div class="right"><button class="btn" id="sendTxt">Send</button></div>
+  <div id="txtState"></div>
+</div>
+
+<div class="card">
+  <h2>From the PC</h2>
+  <div id="files"><div class="empty">Nothing shared yet. On the PC, drop files on “Send to iPhone”.</div></div>
+</div>
+
+<div id="viewer" role="dialog" aria-modal="true">
+  <div class="vtop">
+    <div class="vtitle" id="vname"></div>
+    <button class="close" id="vclose" aria-label="Close">&#x2715;</button>
+  </div>
+  <div class="stage" id="stage"></div>
+  <div class="vbottom">
+    <div class="vbtns">
+      <button class="photos" id="toPhotos">Save to Photos</button>
+      <a class="files" id="toFiles" download>Save to Files</a>
+    </div>
+    <div class="hint" id="vhint"></div>
+    <div class="sheet" id="secureSheet">
+      iPhone only lets a web page save <b>videos</b> straight to Photos over a secure link.
+      Switch once: Safari will say <b>“This Connection Is Not Private”</b> — tap <b>Show Details</b>,
+      then <b>visit this website</b>. It's your own PC, so that's safe.
+      <a class="btn" id="goSecure">Switch to the secure link</a>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const params = new URLSearchParams(location.search);
+const k = params.get('k') || '';
+const SECURE_PORT = {{SECURE_PORT}};
+const $ = id => document.getElementById(id);
+const q = u => u + (u.includes('?') ? '&' : '?') + 'k=' + encodeURIComponent(k);
+const canShareFiles = window.isSecureContext && !!navigator.share && !!navigator.canShare;
+const queue = [];
+let busy = false;
+let shared = [];
+
+function ext(name) { const i = name.lastIndexOf('.'); return i > 0 ? name.slice(i + 1, i + 5) : 'file'; }
+function color(name) {
+  const e = ext(name).toLowerCase();
+  if (['jpg','jpeg','png','heic','gif','webp'].includes(e)) return '#34c759';
+  if (['mov','mp4','m4v'].includes(e)) return '#af52de';
+  if (e === 'pdf') return '#ff3b30';
+  return '#0a84ff';
+}
+function size(n) {
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return Math.round(n / 1024) + ' KB';
+  if (n < 1073741824) return (n / 1048576).toFixed(1) + ' MB';
+  return (n / 1073741824).toFixed(2) + ' GB';
+}
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('on'), 1800); }
+function kindOf(mime) {
+  if (mime.startsWith('image/') && mime !== 'image/heic') return 'image';
+  if (mime === 'image/heic') return 'image';
+  if (mime.startsWith('video/')) return 'video';
+  if (mime.startsWith('audio/')) return 'audio';
+  return 'other';
+}
+
+/* ---------- sending to the PC ---------- */
+$('pick').addEventListener('change', e => {
+  for (const f of e.target.files) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = `<div class="icon" style="background:${color(f.name)}">${esc(ext(f.name))}</div>
+      <div class="meta"><div class="name">${esc(f.name)}</div>
+      <div class="sub">${size(f.size)} · <span class="st">Waiting…</span></div>
+      <div class="bar"><div></div></div></div>`;
+    $('queue').prepend(row);
+    queue.push({ f, row });
+  }
+  e.target.value = '';
+  run();
+});
+
+function run() {
+  if (busy || !queue.length) return;
+  busy = true;
+  const { f, row } = queue.shift();
+  const st = row.querySelector('.st'), bar = row.querySelector('.bar > div');
+  const xhr = new XMLHttpRequest();
+  xhr.open('POST', q(`/upload?name=${encodeURIComponent(f.name)}&size=${f.size}`));
+  xhr.upload.onprogress = ev => {
+    if (ev.lengthComputable) {
+      const p = Math.round(ev.loaded / ev.total * 100);
+      bar.style.width = p + '%'; st.textContent = 'Sending ' + p + '%';
+    }
+  };
+  xhr.onload = () => {
+    if (xhr.status === 200) { bar.style.width = '100%'; st.innerHTML = '<span class="ok">Sent ✓</span>'; }
+    else { st.innerHTML = `<span class="err">${esc(xhr.responseText || 'Failed')}</span>`; }
+    busy = false; run();
+  };
+  xhr.onerror = () => { st.innerHTML = '<span class="err">Lost connection — are you on the same Wi-Fi?</span>'; busy = false; run(); };
+  st.textContent = 'Sending 0%';
+  xhr.send(f);
+}
+
+$('sendTxt').addEventListener('click', async () => {
+  const v = $('txt').value;
+  if (!v.trim()) return;
+  try {
+    const r = await fetch(q('/text'), { method: 'POST', body: v });
+    if (r.ok) { $('txt').value = ''; $('txtState').innerHTML = '<span class="ok">Sent ✓</span>'; }
+    else $('txtState').innerHTML = '<span class="err">Failed</span>';
+  } catch { $('txtState').innerHTML = '<span class="err">Lost connection</span>'; }
+  setTimeout(() => $('txtState').innerHTML = '', 3000);
+});
+
+/* ---------- copying text the PC sent ---------- */
+async function copyText(t) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(t); toast('Copied'); return; }
+  } catch {}
+  const ta = document.createElement('textarea');
+  ta.value = t; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.top = '-1000px';
+  document.body.appendChild(ta);
+  ta.select(); ta.setSelectionRange(0, t.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch {}
+  ta.remove();
+  toast(ok ? 'Copied' : 'Touch and hold the text to copy it');
+}
+
+/* ---------- list of what the PC shared ---------- */
+let lastFiles = '';
+async function refresh() {
+  try {
+    const r = await fetch(q('/api/files'), { cache: 'no-store' });
+    const j = await r.json();
+    document.documentElement.dataset.theme = j.theme;
+    $('dot').style.background = ''; $('status').textContent = location.protocol === 'https:' ? 'Connected (secure link)' : 'Connected over Wi-Fi';
+    const key = JSON.stringify(j.files);
+    if (key !== lastFiles) {
+      lastFiles = key;
+      shared = j.files;
+      $('files').innerHTML = j.files.length ? j.files.map(f => {
+        if (f.kind === 'text') {
+          const link = /^https?:\/\/\S+$/.test(f.text.trim());
+          return `<div class="row"><div class="icon" style="background:#ff9f0a">${link ? 'LINK' : 'TXT'}</div>
+            <div class="meta said">${esc(f.text)}</div>
+            ${link ? `<a class="btn" href="${esc(f.text.trim())}" target="_blank" rel="noopener">Open</a>` : ''}
+            <button class="btn" data-copy="${f.id}">Copy</button></div>`;
+        }
+        const kind = kindOf(f.mime);
+        const thumb = kind === 'image' && f.mime !== 'image/heic'
+          ? `<img src="${q('/view/' + f.id)}" loading="lazy" alt="">` : esc(ext(f.name));
+        const tap = kind === 'other' ? '' : `class="row tap" data-open="${f.id}"`;
+        return `<div ${tap || 'class="row"'}><div class="icon" style="background:${color(f.name)}">${thumb}</div>
+          <div class="meta"><div class="name">${esc(f.name)}</div><div class="sub">${f.sizeText}</div></div>
+          ${kind === 'other'
+            ? `<a class="btn" href="${q('/dl/' + f.id)}" download>Save</a>`
+            : `<button class="btn" data-open="${f.id}">${kind === 'image' ? 'View' : 'Play'}</button>`}</div>`;
+      }).join('') : '<div class="empty">Nothing shared yet. On the PC, drop files on “Send to iPhone”.</div>';
+    }
+    const want = params.get('open');
+    if (want) { params.delete('open'); history.replaceState(null, '', '?' + params.toString()); const f = shared.find(x => String(x.id) === want); if (f) openViewer(f); }
+  } catch {
+    $('dot').style.background = 'var(--red)'; $('status').textContent = 'Can’t reach the PC — is Phone Drop open?';
+  }
+}
+$('files').addEventListener('click', e => {
+  const c = e.target.closest('[data-copy]');
+  if (c) { const f = shared.find(x => String(x.id) === c.dataset.copy); if (f) copyText(f.text); return; }
+  if (e.target.closest('a')) return;
+  const o = e.target.closest('[data-open]');
+  if (o) { const f = shared.find(x => String(x.id) === o.dataset.open); if (f) openViewer(f); }
+});
+
+/* ---------- pop-up player ---------- */
+let current = null, prepared = null, preparing = null;
+
+function openViewer(f) {
+  current = f; prepared = null; if (preparing) preparing.abort(); preparing = null;
+  const kind = kindOf(f.mime);
+  $('vname').textContent = f.name;
+  $('toFiles').href = q('/dl/' + f.id);
+  $('secureSheet').style.display = 'none';
+  const src = q('/view/' + f.id);
+  let html = '';
+  if (kind === 'image' && f.mime !== 'image/heic') html = `<img src="${src}" alt="">`;
+  else if (kind === 'image') html = `<img src="${src}" alt="" onerror="this.outerHTML='<div class=nopreview>This photo type can\\'t be shown here. Use Save to Files.</div>'">`;
+  else if (kind === 'video') html = `<video src="${src}" controls playsinline autoplay preload="metadata"></video>`;
+  else if (kind === 'audio') html = `<audio src="${src}" controls autoplay></audio>`;
+  $('stage').innerHTML = html;
+  const v = $('stage').querySelector('video');
+  if (v) v.addEventListener('error', () => {
+    $('stage').innerHTML = '<div class="nopreview">This video type can\'t play on iPhone.<br>Use Save to Files to keep it.</div>';
+  });
+  const media = kind === 'image' || kind === 'video';
+  $('toPhotos').style.display = media ? '' : 'none';
+  $('toPhotos').textContent = 'Save to Photos';
+  $('vhint').innerHTML = kind === 'image' && !canShareFiles ? 'Or touch and hold the picture, then tap “Save to Photos”.' : '';
+  // On the secure link, fetch the file ahead so one tap opens the share sheet.
+  if (media && canShareFiles && f.size < 400 * 1048576) prepare(f, false);
+  const el = $('viewer');
+  el.classList.add('show'); requestAnimationFrame(() => el.classList.add('in'));
+  document.body.style.overflow = 'hidden';
+}
+function closeViewer() {
+  const el = $('viewer');
+  el.classList.remove('in');
+  setTimeout(() => { el.classList.remove('show'); $('stage').innerHTML = ''; }, 180);
+  document.body.style.overflow = '';
+  if (preparing) preparing.abort();
+  preparing = null; prepared = null; current = null;
+}
+$('vclose').addEventListener('click', closeViewer);
+$('stage').addEventListener('click', e => { if (e.target === $('stage')) closeViewer(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && current) closeViewer(); });
+// swipe down to close
+let y0 = null;
+$('stage').addEventListener('touchstart', e => { if (e.target.tagName !== 'VIDEO') y0 = e.touches[0].clientY; }, { passive: true });
+$('stage').addEventListener('touchmove', e => { if (y0 !== null) { const d = Math.max(0, e.touches[0].clientY - y0); $('stage').style.transform = `translateY(${d}px)`; } }, { passive: true });
+$('stage').addEventListener('touchend', e => {
+  if (y0 === null) return;
+  const d = e.changedTouches[0].clientY - y0; y0 = null;
+  $('stage').style.transform = '';
+  if (d > 110) closeViewer();
+});
+
+function prepare(f, thenShare) {
+  if (preparing || prepared) return;
+  const xhr = new XMLHttpRequest();
+  preparing = xhr;
+  xhr.open('GET', q('/dl/' + f.id));
+  xhr.responseType = 'blob';
+  xhr.onprogress = ev => { if (current === f && ev.lengthComputable) $('toPhotos').textContent = 'Preparing ' + Math.round(ev.loaded / ev.total * 100) + '%'; };
+  xhr.onload = () => {
+    preparing = null;
+    if (current !== f || xhr.status !== 200) return;
+    prepared = new File([xhr.response], f.name, { type: f.mime });
+    $('toPhotos').textContent = thenShare ? 'Tap to save' : 'Save to Photos';
+  };
+  xhr.onerror = () => { preparing = null; if (current === f) { $('toPhotos').textContent = 'Save to Photos'; $('vhint').textContent = 'Couldn’t load it. Try again.'; } };
+  xhr.send();
+}
+
+$('toPhotos').addEventListener('click', async () => {
+  const f = current; if (!f) return;
+  const kind = kindOf(f.mime);
+  if (!canShareFiles) {
+    if (kind === 'image') { $('vhint').innerHTML = 'Touch and hold the picture, then tap <b>“Save to Photos”</b>.'; }
+    if (SECURE_PORT) { $('secureSheet').style.display = 'block'; }
+    else if (kind === 'video') { $('vhint').textContent = 'Use Save to Files, then open it in Files and tap Share → Save Video.'; }
+    return;
+  }
+  if (!prepared) { $('toPhotos').textContent = 'Preparing…'; prepare(f, true); return; }
+  if (!navigator.canShare({ files: [prepared] })) { $('vhint').textContent = 'This file type can’t go to Photos. Use Save to Files.'; return; }
+  try {
+    await navigator.share({ files: [prepared] });
+    $('vhint').textContent = kind === 'video' ? 'Pick “Save Video” to put it in Photos.' : '';
+  } catch (err) {
+    if (err && err.name === 'NotAllowedError') $('toPhotos').textContent = 'Tap to save';
+  }
+});
+$('goSecure').addEventListener('click', () => {
+  const p = new URLSearchParams(); p.set('k', k); if (current) p.set('open', current.id);
+  location.href = `https://${location.hostname}:${SECURE_PORT}/?${p.toString()}`;
+});
+
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>
